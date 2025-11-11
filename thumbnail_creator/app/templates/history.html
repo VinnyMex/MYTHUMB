@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Thumbnails</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Histórico de Thumbnails</h1>
+        <nav>
+            <a href="{{ url_for('routes.index') }}">Gerador</a>
+        </nav>
+    </header>
+    <main>
+        <div class="container">
+            <div class="gallery">
+                {% for thumbnail in thumbnails %}
+                    <div class="gallery-item">
+                        <img src="{{ url_for('routes.uploaded_file', filename=thumbnail.thumbnail_path.split('/')[-1]) }}" alt="{{ thumbnail.title }}">
+                        <p>{{ thumbnail.title }}</p>
+                        <small>{{ thumbnail.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
+                {% else %}
+                    <p>Nenhuma thumbnail gerada ainda.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2024</p>
+    </footer>
+</body>
+</html>

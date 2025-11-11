@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Thumbnail para YouTube</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Gerador de Thumbnail para YouTube</h1>
+        <nav>
+            <a href="{{ url_for('routes.history') }}">Histórico</a>
+            <a href="{{ url_for('routes.settings') }}">Configurações</a>
+        </nav>
+    </header>
+    <main>
+        <div class="container">
+            <form id="thumbnail-form" action="/generate" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="title">Título do Vídeo:</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="background_image">Imagem de Fundo (Opcional):</label>
+                    <input type="file" id="background_image" name="background_image">
+                </div>
+                <button type="submit">Gerar Thumbnail</button>
+            </form>
+            <div id="thumbnail-display" class="thumbnail-display">
+                <!-- A thumbnail gerada será exibida aqui -->
+            </div>
+            <div id="send-to-n8n-container" style="display: none;">
+                <input type="hidden" id="generated-thumbnail-data" name="thumbnail_data">
+                <button id="send-to-n8n-btn">Enviar para o n8n</button>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2024</p>
+    </footer>
+
+    <script>
+        document.getElementById('thumbnail-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const formData = new FormData(this);
+            const response = await fetch('/generate', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const display = document.getElementById('thumbnail-display');
+                display.innerHTML = `<img src="${url}" alt="Thumbnail Gerada">`;
+
+                // Obter a imagem em base64 do servidor
+                const base64Response = await fetch('/get_thumbnail_base64');
+                const base64Data = await base64Response.json();
+                if (base64Data.thumbnail) {
+                    document.getElementById('generated-thumbnail-data').value = base64Data.thumbnail;
+                    document.getElementById('send-to-n8n-container').style.display = 'block';
+                }
+            } else {
+                alert('Erro ao gerar a thumbnail.');
+            }
+        });
+
+        document.getElementById('send-to-n8n-btn').addEventListener('click', async function() {
+            const thumbnailData = document.getElementById('generated-thumbnail-data').value;
+            const title = document.getElementById('title').value;
+
+            const response = await fetch('/send_to_n8n', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    title: title,
+                    thumbnail: thumbnailData
+                })
+            });
+
+            if (response.ok) {
+                alert('Thumbnail enviada para o n8n com sucesso!');
+            } else {
+                alert('Erro ao enviar a thumbnail para o n8n.');
+            }
+        });
+    </script>
+</body>
+</html>

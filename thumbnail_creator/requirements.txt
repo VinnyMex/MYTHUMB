@@ -1,0 +1,5 @@
+Flask
+Pillow
+requests
+google-generativeai
+stability-sdk
